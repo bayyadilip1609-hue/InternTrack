@@ -4,6 +4,10 @@ InternTrack is a web-based internship management system built using the MERN sta
 
 The application provides functionality to add, update, delete, search, and filter internship applications, with application data stored persistently in MongoDB.
 
+## Application Preview
+
+![InternTrack Dashboard](dashboard.png)
+
 ## Features
 
 - **Dashboard:** View an overview of internship applications and their statuses.
