@@ -1,0 +1,273 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>InternTrack | Internship Manager</title>
+
+  <script src="https://unpkg.com/react@18/umd/react.development.js"></script>
+  <script src="https://unpkg.com/react-dom@18/umd/react-dom.development.js"></script>
+  <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+
+  <style>
+    * { box-sizing: border-box; }
+    body { margin: 0; font-family: Arial, sans-serif; background: #f5f6fb; color: #252840; }
+    button, input, select, textarea { font: inherit; }
+    button { cursor: pointer; }
+    .layout { display: flex; min-height: 100vh; }
+    .sidebar { width: 235px; background: #191c30; color: white; padding: 28px 20px; display: flex; flex-direction: column; flex-shrink: 0; }
+    .brand { font-size: 22px; font-weight: bold; margin-bottom: 65px; }
+    .brand span { background: #7968e8; padding: 8px 11px; border-radius: 9px; margin-right: 9px; }
+    .nav-label { color: #9295aa; font-size: 11px; letter-spacing: 1px; margin: 0 0 15px 8px; }
+    .nav { background: #7968e8; padding: 13px; border-radius: 8px; font-size: 14px; }
+    .sidebar-bottom { margin-top: auto; border-top: 1px solid #37394d; padding-top: 18px; font-size: 13px; }
+    .sidebar-bottom small { display: block; color: #a6a8b8; margin-top: 5px; }
+    main { flex: 1; min-width: 0; padding: 32px 40px; }
+    header { display: flex; justify-content: space-between; align-items: center; gap: 15px; margin-bottom: 28px; }
+    header small { color: #999cad; }
+    h1 { font-size: 27px; margin: 8px 0 0; }
+    h2 { font-size: 19px; }
+    .primary { background: #7160df; color: white; border: 0; border-radius: 8px; padding: 12px 17px; font-weight: bold; }
+    .primary:hover { background: #5c4bc7; }
+    .welcome { background: linear-gradient(110deg,#6d5bd5,#9281f0); color: white; border-radius: 14px; padding: 25px 30px; margin-bottom: 23px; }
+    .welcome h2 { margin: 0 0 8px; }
+    .welcome p { margin: 0; color: #e9e5ff; font-size: 13px; }
+    .stats { display: grid; grid-template-columns: repeat(4,1fr); gap: 16px; margin-bottom: 25px; }
+    .stat, .applications { background: white; border: 1px solid #ececf3; border-radius: 12px; padding: 21px; }
+    .stat p { color: #85899a; font-size: 12px; margin: 0 0 12px; }
+    .stat strong { font-size: 28px; }
+    .applications h2 { margin: 0 0 7px; }
+    .sub { color: #9295a5; font-size: 12px; }
+    .toolbar { display: flex; gap: 12px; margin: 20px 0; }
+    input, select, textarea { border: 1px solid #e4e5ed; border-radius: 8px; padding: 11px; background: white; outline: none; }
+    input:focus, select:focus, textarea:focus { border-color: #7968e5; }
+    .toolbar input { flex: 1; min-width: 0; }
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; min-width: 600px; text-align: left; }
+    th { font-size: 10px; color: #999cad; letter-spacing: .7px; padding: 13px 10px; border-bottom: 1px solid #eee; }
+    td { font-size: 12px; color: #73778a; padding: 16px 10px; border-bottom: 1px solid #f0f0f5; }
+    td strong { color: #292c40; }
+    .status { padding: 6px 10px; border-radius: 20px; font-size: 10px; font-weight: bold; }
+    .Applied { background: #e8f2ff; color: #4385d0; }
+    .Interview { background: #fff1df; color: #d88a2c; }
+    .Selected { background: #e2f7ed; color: #269b69; }
+    .Rejected { background: #ffe9e9; color: #d45d5d; }
+    .action { border: 0; background: none; color: #6e5bd5; font-size: 11px; font-weight: bold; margin-right: 10px; }
+    .delete { color: #d45d5d; }
+    .empty { text-align: center; padding: 45px 10px; color: #9295a5; font-size: 13px; }
+    footer { text-align: center; color: #a0a2af; font-size: 11px; margin-top: 25px; }
+    .overlay { position: fixed; inset: 0; background: #171a2d99; display: grid; place-items: center; padding: 15px; z-index: 5; }
+    .modal { background: white; width: 100%; max-width: 470px; max-height: 90vh; overflow-y: auto; padding: 25px; border-radius: 14px; }
+    .modal-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; }
+    .modal-head h2 { margin: 0 0 5px; }
+    .modal-head p { margin: 0; color: #9295a5; font-size: 12px; }
+    .close { border: 0; background: #f0f0f5; border-radius: 7px; padding: 6px 11px; font-size: 20px; }
+    .modal label { display: block; font-size: 12px; font-weight: bold; margin: 13px 0 7px; }
+    .modal input, .modal select, .modal textarea { width: 100%; }
+    .modal textarea { min-height: 70px; }
+    .form-actions { display: flex; justify-content: flex-end; gap: 10px; margin-top: 20px; }
+    .cancel { border: 0; background: #eeeef4; padding: 11px 16px; border-radius: 8px; }
+    @media(max-width: 850px) { .sidebar { width: 180px; } main { padding: 25px 20px; } .stats { grid-template-columns: repeat(2,1fr); } }
+    @media(max-width: 600px) { .layout { display: block; } .sidebar { width: 100%; padding: 17px; } .brand { margin: 0 0 17px; } .sidebar-bottom, .nav-label { display: none; } main { padding: 20px 13px; } header { align-items: flex-start; } h1 { font-size: 22px; } .primary { padding: 10px; font-size: 12px; } .toolbar { flex-direction: column; } .applications { padding: 14px; } }
+  </style>
+</head>
+
+<body>
+  <div id="root"></div>
+
+  <script type="text/babel">
+    const { useState, useEffect } = React;
+    const API = "/api/applications";
+
+    function App() {
+      const [apps, setApps] = useState([]);
+      const [loading, setLoading] = useState(true);
+      const [search, setSearch] = useState("");
+      const [filter, setFilter] = useState("All");
+      const [showForm, setShowForm] = useState(false);
+      const [editingId, setEditingId] = useState(null);
+      const [error, setError] = useState("");
+
+      const emptyForm = {
+        company: "",
+        role: "",
+        status: "Applied",
+        appliedDate: new Date().toISOString().slice(0, 10),
+        notes: ""
+      };
+
+      const [form, setForm] = useState(emptyForm);
+
+      async function fetchApps() {
+        try {
+          const response = await fetch(API);
+          const result = await response.json();
+          if (!response.ok) throw new Error(result.message);
+          setApps(result.data);
+          setError("");
+        } catch (err) {
+          setError("Could not load applications. Check the backend connection.");
+        } finally {
+          setLoading(false);
+        }
+      }
+
+      useEffect(() => { fetchApps(); }, []);
+
+      function closeForm() {
+        setShowForm(false);
+        setEditingId(null);
+        setForm(emptyForm);
+      }
+
+      async function saveApplication(e) {
+        e.preventDefault();
+        try {
+          const url = editingId ? `${API}/${editingId}` : API;
+          const response = await fetch(url, {
+            method: editingId ? "PUT" : "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(form)
+          });
+          const result = await response.json();
+          if (!response.ok) throw new Error(result.message);
+          closeForm();
+          await fetchApps();
+        } catch (err) {
+          alert(err.message || "Could not save application.");
+        }
+      }
+
+      function editApplication(app) {
+        setForm({
+          company: app.company,
+          role: app.role,
+          status: app.status,
+          appliedDate: app.appliedDate ? new Date(app.appliedDate).toISOString().slice(0, 10) : "",
+          notes: app.notes || ""
+        });
+        setEditingId(app._id);
+        setShowForm(true);
+      }
+
+      async function deleteApplication(id) {
+        if (!confirm("Delete this application?")) return;
+        try {
+          const response = await fetch(`${API}/${id}`, { method: "DELETE" });
+          const result = await response.json();
+          if (!response.ok) throw new Error(result.message);
+          await fetchApps();
+        } catch (err) {
+          alert(err.message || "Could not delete application.");
+        }
+      }
+
+      const count = status => apps.filter(a => a.status === status).length;
+      const visible = apps.filter(a =>
+        (a.company.toLowerCase().includes(search.toLowerCase()) ||
+         a.role.toLowerCase().includes(search.toLowerCase())) &&
+        (filter === "All" || a.status === filter)
+      );
+
+      return (
+        <div className="layout">
+          <aside className="sidebar">
+            <div className="brand"><span>I</span> InternTrack</div>
+            <p className="nav-label">WORKSPACE</p>
+            <div className="nav">▦ &nbsp; Dashboard</div>
+            <div className="sidebar-bottom">My Workspace<small>Internship Tracker</small></div>
+          </aside>
+
+          <main>
+            <header>
+              <div><small>Workspace / Dashboard</small><h1>Dashboard</h1></div>
+              <button className="primary" onClick={() => { setForm(emptyForm); setEditingId(null); setShowForm(true); }}>+ Add Application</button>
+            </header>
+
+            <section className="welcome">
+              <h2>Welcome back!</h2>
+              <p>Keep track of your internship journey in one place.</p>
+            </section>
+
+            <section className="stats">
+              <div className="stat"><p>Total Applications</p><strong>{apps.length}</strong></div>
+              <div className="stat"><p>Applied</p><strong>{count("Applied")}</strong></div>
+              <div className="stat"><p>Interviews</p><strong>{count("Interview")}</strong></div>
+              <div className="stat"><p>Selected</p><strong>{count("Selected")}</strong></div>
+            </section>
+
+            <section className="applications">
+              <h2>My Applications</h2>
+              <p className="sub">Manage and monitor your internship applications.</p>
+
+              <div className="toolbar">
+                <input placeholder="Search company or role..." value={search} onChange={e => setSearch(e.target.value)} />
+                <select value={filter} onChange={e => setFilter(e.target.value)}>
+                  <option>All</option><option>Applied</option><option>Interview</option><option>Selected</option><option>Rejected</option>
+                </select>
+              </div>
+
+              {error && <p className="empty">{error}</p>}
+              {loading ? <p className="empty">Loading applications...</p> :
+                visible.length === 0 ? <div className="empty">No applications found. Add your first application to get started.</div> :
+                <div className="table-wrap">
+                  <table>
+                    <thead><tr><th>COMPANY</th><th>ROLE</th><th>APPLIED DATE</th><th>STATUS</th><th>ACTIONS</th></tr></thead>
+                    <tbody>
+                      {visible.map(app => (
+                        <tr key={app._id}>
+                          <td><strong>{app.company}</strong></td>
+                          <td>{app.role}</td>
+                          <td>{new Date(app.appliedDate).toLocaleDateString()}</td>
+                          <td><span className={`status ${app.status}`}>{app.status}</span></td>
+                          <td>
+                            <button className="action" onClick={() => editApplication(app)}>Edit</button>
+                            <button className="action delete" onClick={() => deleteApplication(app._id)}>Delete</button>
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              }
+            </section>
+            <footer>InternTrack © 2026 · Organize your career journey.</footer>
+          </main>
+
+          {showForm && (
+            <div className="overlay">
+              <div className="modal">
+                <div className="modal-head">
+                  <div><h2>{editingId ? "Edit Application" : "Add Application"}</h2><p>Enter your internship details.</p></div>
+                  <button className="close" onClick={closeForm}>×</button>
+                </div>
+                <form onSubmit={saveApplication}>
+                  <label>Company Name</label>
+                  <input required value={form.company} placeholder="e.g. Google" onChange={e => setForm({...form, company:e.target.value})} />
+                  <label>Job Role</label>
+                  <input required value={form.role} placeholder="e.g. Software Developer Intern" onChange={e => setForm({...form, role:e.target.value})} />
+                  <label>Status</label>
+                  <select value={form.status} onChange={e => setForm({...form, status:e.target.value})}>
+                    <option>Applied</option><option>Interview</option><option>Selected</option><option>Rejected</option>
+                  </select>
+                  <label>Applied Date</label>
+                  <input type="date" value={form.appliedDate} onChange={e => setForm({...form, appliedDate:e.target.value})} />
+                  <label>Notes</label>
+                  <textarea value={form.notes} onChange={e => setForm({...form, notes:e.target.value})} placeholder="Additional details..." />
+                  <div className="form-actions">
+                    <button type="button" className="cancel" onClick={closeForm}>Cancel</button>
+                    <button type="submit" className="primary">{editingId ? "Save Changes" : "Add Application"}</button>
+                  </div>
+                </form>
+              </div>
+            </div>
+          )}
+        </div>
+      );
+    }
+
+    ReactDOM.createRoot(document.getElementById("root")).render(<App />);
+  </script>
+</body>
+</html>
