@@ -229,7 +229,7 @@ The application was manually tested for:
 
 ### Dashboard
 
-![InternTrack Dashboard](screenshots/Dashboard.png)
+![InternTrack Dashboard](screenshots/dashboard.png)
 
 ## Important Note
 
